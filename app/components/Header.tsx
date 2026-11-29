@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Terminal, Github, Sparkles, Download } from "lucide-react";
+import BorderGlow from "./BorderGlow";
 
 interface HeaderProps {
   activeCells: number;
@@ -59,13 +60,15 @@ export default function Header({
         </div>
 
         {/* Export / Deploy CTA */}
-        <button
-          onClick={onOpenExport}
-          className="flex items-center gap-2 bg-[#238636] hover:bg-[#2ea043] text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all shadow-md shadow-[#238636]/30 active:scale-95"
-        >
-          <Terminal className="w-4 h-4" />
-          <span>Paint to GitHub</span>
-        </button>
+        <BorderGlow>
+          <button
+            onClick={onOpenExport}
+            className="flex items-center gap-2 bg-[#238636] hover:bg-[#2ea043] text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all shadow-md shadow-[#238636]/30 active:scale-95 cursor-pointer"
+          >
+            <Terminal className="w-4 h-4" />
+            <span>Paint to GitHub</span>
+          </button>
+        </BorderGlow>
       </div>
     </header>
   );
