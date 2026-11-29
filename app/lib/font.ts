@@ -414,7 +414,245 @@ export const FONT_5X7: Record<string, number[][]> = {
     [0, 1, 0, 1, 0],
     [0, 0, 0, 0, 0],
   ],
+  a: [
+    [0, 0, 0, 0, 0],
+    [0, 1, 1, 1, 0],
+    [0, 0, 0, 0, 1],
+    [0, 1, 1, 1, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0],
+  ],
+  b: [
+    [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [1, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 1, 1, 1, 0],
+    [0, 0, 0, 0, 0],
+  ],
+  c: [
+    [0, 0, 0, 0],
+    [0, 1, 1, 1],
+    [1, 0, 0, 0],
+    [1, 0, 0, 0],
+    [1, 0, 0, 0],
+    [0, 1, 1, 1],
+    [0, 0, 0, 0],
+  ],
+  d: [
+    [0, 0, 0, 0, 1],
+    [0, 0, 0, 0, 1],
+    [0, 1, 1, 1, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0],
+  ],
+  e: [
+    [0, 0, 0, 0, 0],
+    [0, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1],
+    [1, 1, 1, 1, 1],
+    [1, 0, 0, 0, 0],
+    [0, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0],
+  ],
+  f: [
+    [0, 0, 1, 1],
+    [0, 1, 0, 0],
+    [1, 1, 1, 0],
+    [0, 1, 0, 0],
+    [0, 1, 0, 0],
+    [0, 1, 0, 0],
+    [0, 0, 0, 0],
+  ],
+  g: [
+    [0, 0, 0, 0, 0],
+    [0, 1, 1, 1, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 1, 1, 1],
+    [0, 0, 0, 0, 1],
+    [0, 1, 1, 1, 0],
+  ],
+  h: [
+    [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [1, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 0, 0, 0, 0],
+  ],
+  i: [
+    [0, 1, 0],
+    [0, 0, 0],
+    [1, 1, 0],
+    [0, 1, 0],
+    [0, 1, 0],
+    [1, 1, 1],
+    [0, 0, 0],
+  ],
+  j: [
+    [0, 0, 1],
+    [0, 0, 0],
+    [0, 1, 1],
+    [0, 0, 1],
+    [0, 0, 1],
+    [1, 0, 1],
+    [0, 1, 0],
+  ],
+  k: [
+    [1, 0, 0, 0],
+    [1, 0, 0, 0],
+    [1, 0, 1, 0],
+    [1, 1, 0, 0],
+    [1, 0, 1, 0],
+    [1, 0, 0, 1],
+    [0, 0, 0, 0],
+  ],
+  l: [
+    [1, 1, 0],
+    [0, 1, 0],
+    [0, 1, 0],
+    [0, 1, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+    [0, 0, 0],
+  ],
+  m: [
+    [0, 0, 0, 0, 0],
+    [1, 1, 0, 1, 0],
+    [1, 0, 1, 0, 1],
+    [1, 0, 1, 0, 1],
+    [1, 0, 1, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 0, 0, 0, 0],
+  ],
+  n: [
+    [0, 0, 0, 0],
+    [1, 1, 1, 0],
+    [1, 0, 0, 1],
+    [1, 0, 0, 1],
+    [1, 0, 0, 1],
+    [1, 0, 0, 1],
+    [0, 0, 0, 0],
+  ],
+  o: [
+    [0, 0, 0, 0, 0],
+    [0, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 1, 1, 0],
+    [0, 0, 0, 0, 0],
+  ],
+  p: [
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1],
+    [1, 1, 1, 1, 0],
+    [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+  ],
+  q: [
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 1, 1, 1, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 1, 1, 1],
+    [0, 0, 0, 0, 1],
+    [0, 0, 0, 0, 1],
+  ],
+  r: [
+    [0, 0, 0, 0],
+    [1, 0, 1, 1],
+    [1, 1, 0, 0],
+    [1, 0, 0, 0],
+    [1, 0, 0, 0],
+    [1, 0, 0, 0],
+    [0, 0, 0, 0],
+  ],
+  s: [
+    [0, 0, 0, 0, 0],
+    [0, 1, 1, 1, 1],
+    [1, 0, 0, 0, 0],
+    [0, 1, 1, 1, 0],
+    [0, 0, 0, 0, 1],
+    [1, 1, 1, 1, 0],
+    [0, 0, 0, 0, 0],
+  ],
+  t: [
+    [0, 1, 0, 0],
+    [1, 1, 1, 0],
+    [0, 1, 0, 0],
+    [0, 1, 0, 0],
+    [0, 1, 0, 1],
+    [0, 0, 1, 0],
+    [0, 0, 0, 0],
+  ],
+  u: [
+    [0, 0, 0, 0],
+    [1, 0, 0, 1],
+    [1, 0, 0, 1],
+    [1, 0, 0, 1],
+    [1, 0, 0, 1],
+    [0, 1, 1, 1],
+    [0, 0, 0, 0],
+  ],
+  v: [
+    [0, 0, 0, 0, 0],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+  ],
+  w: [
+    [0, 0, 0, 0, 0],
+    [1, 0, 0, 0, 1],
+    [1, 0, 1, 0, 1],
+    [1, 0, 1, 0, 1],
+    [1, 0, 1, 0, 1],
+    [0, 1, 0, 1, 0],
+    [0, 0, 0, 0, 0],
+  ],
+  x: [
+    [0, 0, 0, 0, 0],
+    [1, 0, 0, 0, 1],
+    [0, 1, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 1, 0],
+    [1, 0, 0, 0, 1],
+    [0, 0, 0, 0, 0],
+  ],
+  y: [
+    [0, 0, 0, 0, 0],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 1, 1, 1],
+    [0, 0, 0, 0, 1],
+    [0, 0, 0, 0, 1],
+    [0, 1, 1, 1, 0],
+  ],
+  z: [
+    [0, 0, 0, 0],
+    [1, 1, 1, 1],
+    [0, 0, 1, 0],
+    [0, 1, 0, 0],
+    [1, 0, 0, 0],
+    [1, 1, 1, 1],
+    [0, 0, 0, 0],
+  ],
 };
+
+export type TextShadePreset = "solid" | "vertical" | "wave" | "alternating" | "shadow" | "textured";
+
+const VERTICAL_SHADES = [4, 4, 3, 3, 2, 2, 1];
 
 export function renderTextToMatrix(
   text: string,
@@ -422,35 +660,42 @@ export function renderTextToMatrix(
   charSpacing: number = 1,
   level: number = 4,
   align: "left" | "center" | "right" = "center",
-  offsetWeeks: number = 0
+  offsetWeeks: number = 0,
+  preset: TextShadePreset = "solid"
 ): number[][] {
   const grid: number[][] = Array.from({ length: 7 }, () => Array(totalCols).fill(0));
   if (!text.trim()) return grid;
 
-  const upperText = text.toUpperCase();
-  const renderedCols: number[][] = [];
+  const baseLevel = level > 0 ? level : 4;
+  const renderedCols: { vec: number[]; charIdx: number }[] = [];
+  let visibleCharIdx = 0;
 
-  for (let i = 0; i < upperText.length; i++) {
-    const ch = upperText[i];
-    const glyph = FONT_5X7[ch] || FONT_5X7["?"];
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const glyph = FONT_5X7[ch] || FONT_5X7[ch.toUpperCase()] || FONT_5X7["?"];
     const glyphWidth = glyph[0].length;
+    const isSpace = ch === " ";
+    const currentCharIdx = visibleCharIdx;
+    if (!isSpace) visibleCharIdx++;
 
     for (let c = 0; c < glyphWidth; c++) {
-      const colVector = [
-        glyph[0][c],
-        glyph[1][c],
-        glyph[2][c],
-        glyph[3][c],
-        glyph[4][c],
-        glyph[5][c],
-        glyph[6][c],
-      ];
-      renderedCols.push(colVector);
+      renderedCols.push({
+        vec: [
+          glyph[0][c],
+          glyph[1][c],
+          glyph[2][c],
+          glyph[3][c],
+          glyph[4][c],
+          glyph[5][c],
+          glyph[6][c],
+        ],
+        charIdx: currentCharIdx,
+      });
     }
 
-    if (i < upperText.length - 1) {
+    if (i < text.length - 1) {
       for (let s = 0; s < charSpacing; s++) {
-        renderedCols.push([0, 0, 0, 0, 0, 0, 0]);
+        renderedCols.push({ vec: [0, 0, 0, 0, 0, 0, 0], charIdx: currentCharIdx });
       }
     }
   }
@@ -462,20 +707,45 @@ export function renderTextToMatrix(
     startCol = Math.max(0, Math.floor((totalCols - contentWidth) / 2));
   } else if (align === "right") {
     startCol = Math.max(0, totalCols - contentWidth);
-  } else {
-    startCol = 0;
   }
 
   startCol += offsetWeeks;
 
-  for (let colOffset = 0; colOffset < renderedCols.length; colOffset++) {
-    const targetCol = startCol + colOffset;
-    if (targetCol >= 0 && targetCol < totalCols) {
-      for (let r = 0; r < 7; r++) {
-        if (renderedCols[colOffset][r]) {
-          grid[r][targetCol] = level;
+  if (preset === "shadow") {
+    for (let colOffset = 0; colOffset < renderedCols.length; colOffset++) {
+      const shadowCol = startCol + colOffset + 1;
+      if (shadowCol >= 0 && shadowCol < totalCols) {
+        for (let r = 0; r < 6; r++) {
+          if (renderedCols[colOffset].vec[r]) {
+            grid[r + 1][shadowCol] = 1;
+          }
         }
       }
+    }
+  }
+
+  for (let colOffset = 0; colOffset < renderedCols.length; colOffset++) {
+    const targetCol = startCol + colOffset;
+    if (targetCol < 0 || targetCol >= totalCols) continue;
+
+    const { vec, charIdx } = renderedCols[colOffset];
+    for (let r = 0; r < 7; r++) {
+      if (!vec[r]) continue;
+
+      let shade = baseLevel;
+      if (preset === "vertical") {
+        shade = VERTICAL_SHADES[r];
+      } else if (preset === "wave") {
+        const t = contentWidth > 1 ? colOffset / (contentWidth - 1) : 0.5;
+        shade = 1 + Math.round(((Math.sin(t * Math.PI * 2 - Math.PI / 2) + 1) / 2) * 3);
+      } else if (preset === "alternating") {
+        const alt = baseLevel >= 3 ? 2 : 4;
+        shade = charIdx % 2 === 0 ? baseLevel : alt;
+      } else if (preset === "textured") {
+        shade = 2 + Math.floor(Math.random() * 3);
+      }
+
+      grid[r][targetCol] = shade;
     }
   }
 

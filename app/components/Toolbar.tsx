@@ -16,6 +16,10 @@ import {
   Undo2,
   Redo2,
 } from "lucide-react";
+import ShadePicker from "./ShadePicker";
+import GlideSelect from "./GlideSelect";
+import RubberSegment from "./RubberSegment";
+import type { TextShadePreset } from "../lib/font";
 
 interface ToolbarProps {
   // Mode
@@ -29,8 +33,8 @@ interface ToolbarProps {
   setTextAlign: (a: "left" | "center" | "right") => void;
   charSpacing: number;
   setCharSpacing: (s: number) => void;
-  textLevel: number;
-  setTextLevel: (lvl: number) => void;
+  textPreset: TextShadePreset;
+  setTextPreset: (p: TextShadePreset) => void;
   onApplyText: () => void;
 
   // Presets Mode
@@ -85,8 +89,8 @@ export default function Toolbar({
   setTextAlign,
   charSpacing,
   setCharSpacing,
-  textLevel,
-  setTextLevel,
+  textPreset,
+  setTextPreset,
   onApplyText,
   selectedPreset,
   setSelectedPreset,
@@ -112,64 +116,35 @@ export default function Toolbar({
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#30363d]">
         {/* Draw Tools (Pencil, Eraser, Bucket) */}
         <div className="flex items-center gap-3">
-          <div className="flex bg-[#0d1117] p-1 rounded-xl border border-[#30363d]">
-            <button
-              onClick={() => setActiveTool("pencil")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                activeTool === "pencil"
-                  ? "bg-[#21262d] text-white shadow-sm border border-[#30363d]"
-                  : "text-[#8b949e] hover:text-white"
-              }`}
-              title="Pencil Brush"
-            >
-              <Pencil className="w-3.5 h-3.5" />
-              <span>Draw</span>
-            </button>
-            <button
-              onClick={() => setActiveTool("eraser")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                activeTool === "eraser"
-                  ? "bg-[#21262d] text-white shadow-sm border border-[#30363d]"
-                  : "text-[#8b949e] hover:text-white"
-              }`}
-              title="Eraser"
-            >
-              <Eraser className="w-3.5 h-3.5" />
-              <span>Erase</span>
-            </button>
-            <button
-              onClick={() => setActiveTool("bucket")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                activeTool === "bucket"
-                  ? "bg-[#21262d] text-white shadow-sm border border-[#30363d]"
-                  : "text-[#8b949e] hover:text-white"
-              }`}
-              title="Bucket Flood Fill"
-            >
-              <PaintBucket className="w-3.5 h-3.5" />
-              <span>Fill</span>
-            </button>
-          </div>
+          <RubberSegment
+            items={[
+              { value: "pencil", label: "Draw", icon: <Pencil className="w-3.5 h-3.5" /> },
+              { value: "eraser", label: "Erase", icon: <Eraser className="w-3.5 h-3.5" /> },
+              { value: "bucket", label: "Fill", icon: <PaintBucket className="w-3.5 h-3.5" /> },
+            ]}
+            value={activeTool}
+            onChange={(val) => setActiveTool(val as "pencil" | "eraser" | "bucket")}
+            aria-label="Drawing tool"
+            trackColor="#0d1117"
+            thumbColor="#21262d"
+            textColor="#8b949e"
+            activeTextColor="#ffffff"
+            size="md"
+            radius={12}
+            inset={4}
+            className="border border-[#30363d]"
+          />
 
           {/* Palette Shades 0 - 4 */}
-          <div className="flex items-center gap-1.5 bg-[#0d1117] px-3 py-1.5 rounded-xl border border-[#30363d]">
-            <span className="text-[11px] text-[#8b949e] font-mono mr-1">Shades:</span>
-            {SHADE_BUTTONS.map(({ lvl, bg, label }) => (
-              <button
-                key={lvl}
-                onClick={() => {
-                  setActiveLevel(lvl);
-                  if (lvl > 0 && activeTool === "eraser") setActiveTool("pencil");
-                }}
-                className={`w-5 h-5 rounded-[3px] border ${bg} transition-all ${
-                  activeLevel === lvl && activeTool !== "eraser"
-                    ? "ring-2 ring-white scale-110 shadow-md"
-                    : "opacity-80 hover:opacity-100"
-                }`}
-                title={label}
-              />
-            ))}
-          </div>
+          <ShadePicker
+            shades={SHADE_BUTTONS}
+            value={activeLevel}
+            isEraserActive={activeTool === "eraser"}
+            onChange={(lvl) => {
+              setActiveLevel(lvl);
+              if (lvl > 0 && activeTool === "eraser") setActiveTool("pencil");
+            }}
+          />
         </div>
 
         {/* Global Manipulators: Undo/Redo, Shift, Invert, Clear */}
@@ -239,46 +214,41 @@ export default function Toolbar({
       {/* 2. GENERATOR DECK (Tab Switcher for Text vs Presets) */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <div className="flex bg-[#0d1117] p-1 rounded-xl border border-[#30363d]">
-            <button
-              onClick={() => setGeneratorMode("text")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
-                generatorMode === "text"
-                  ? "bg-[#238636] text-white shadow-md shadow-[#238636]/30"
-                  : "text-[#8b949e] hover:text-white"
-              }`}
-            >
-              <Type className="w-4 h-4" />
-              <span>Text Banner Generator</span>
-            </button>
-            <button
-              onClick={() => setGeneratorMode("preset")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
-                generatorMode === "preset"
-                  ? "bg-[#238636] text-white shadow-md shadow-[#238636]/30"
-                  : "text-[#8b949e] hover:text-white"
-              }`}
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>8-Bit Pixel Presets</span>
-            </button>
-          </div>
+          <RubberSegment
+            items={[
+              { value: "text", label: "Text Banner Generator", icon: <Type className="w-4 h-4" /> },
+              { value: "preset", label: "8-Bit Pixel Presets", icon: <Sparkles className="w-4 h-4" /> },
+            ]}
+            value={generatorMode}
+            onChange={(val) => setGeneratorMode(val as "text" | "preset")}
+            aria-label="Generator mode"
+            trackColor="#0d1117"
+            thumbColor="#238636"
+            textColor="#8b949e"
+            activeTextColor="#ffffff"
+            size="md"
+            radius={12}
+            inset={4}
+            equalSlots={false}
+            className="border border-[#30363d]"
+          />
 
           {/* Target Calendar Year */}
-          <div className="flex items-center gap-2 bg-[#0d1117] px-3 py-1.5 rounded-xl border border-[#30363d]">
+          <div className="flex items-center gap-1.5 bg-[#0d1117] pl-3 pr-1.5 py-1 rounded-xl border border-[#30363d]">
             <Calendar className="w-3.5 h-3.5 text-[#8b949e]" />
             <span className="text-xs text-[#8b949e]">Target Year:</span>
-            <select
-              value={targetYear}
-              onChange={(e) => setTargetYear(Number(e.target.value))}
-              className="bg-transparent text-xs font-mono text-white focus:outline-none cursor-pointer"
-            >
-              {[2026, 2025, 2024, 2023, 2022, 2021, 2020].map((y) => (
-                <option key={y} value={y} className="bg-[#161b22] text-white">
-                  {y}
-                </option>
-              ))}
-            </select>
+            <GlideSelect
+              options={["2026", "2025", "2024", "2023", "2022", "2021", "2020"]}
+              value={String(targetYear)}
+              onChange={(val) => setTargetYear(Number(val))}
+              ariaLabel="Target Year"
+              showTags={false}
+              size="sm"
+              radius={12}
+              menuWidth={112}
+              align="right"
+              className="font-mono"
+            />
           </div>
         </div>
 
@@ -289,7 +259,7 @@ export default function Toolbar({
               {/* Text Input */}
               <div className="md:col-span-5 space-y-1.5">
                 <label className="text-xs font-medium text-[#8b949e]">
-                  Banner Text (A-Z, 0-9, Symbols)
+                  Banner Text (A-Z, a-z, 0-9, Symbols)
                 </label>
                 <input
                   type="text"
@@ -304,21 +274,25 @@ export default function Toolbar({
               {/* Alignment */}
               <div className="md:col-span-3 space-y-1.5">
                 <label className="text-xs font-medium text-[#8b949e]">Alignment</label>
-                <div className="flex bg-[#161b22] p-1 rounded-lg border border-[#30363d]">
-                  {(["left", "center", "right"] as const).map((align) => (
-                    <button
-                      key={align}
-                      onClick={() => setTextAlign(align)}
-                      className={`flex-1 py-1 rounded text-xs font-medium capitalize transition-all ${
-                        textAlign === align
-                          ? "bg-[#21262d] text-white font-semibold"
-                          : "text-[#8b949e] hover:text-white"
-                      }`}
-                    >
-                      {align}
-                    </button>
-                  ))}
-                </div>
+                <RubberSegment
+                  items={[
+                    { value: "left", label: "Left" },
+                    { value: "center", label: "Center" },
+                    { value: "right", label: "Right" },
+                  ]}
+                  value={textAlign}
+                  onChange={(val) => setTextAlign(val as "left" | "center" | "right")}
+                  aria-label="Text alignment"
+                  trackColor="#161b22"
+                  thumbColor="#21262d"
+                  textColor="#8b949e"
+                  activeTextColor="#ffffff"
+                  size="md"
+                  radius={8}
+                  inset={4}
+                  equalSlots
+                  className="!grid w-full border border-[#30363d]"
+                />
               </div>
 
               {/* Letter Spacing */}
@@ -337,19 +311,29 @@ export default function Toolbar({
                 </div>
               </div>
 
-              {/* Text Shade */}
+              {/* Text Style Preset */}
               <div className="md:col-span-2 space-y-1.5">
-                <label className="text-xs font-medium text-[#8b949e]">Shade Level</label>
-                <select
-                  value={textLevel}
-                  onChange={(e) => setTextLevel(Number(e.target.value))}
-                  className="w-full bg-[#161b22] border border-[#30363d] text-white px-2.5 py-2 rounded-lg text-xs font-mono focus:outline-none focus:border-[#238636] cursor-pointer"
-                >
-                  <option value={4}>Level 4 (Deepest)</option>
-                  <option value={3}>Level 3 (Dark)</option>
-                  <option value={2}>Level 2 (Medium)</option>
-                  <option value={1}>Level 1 (Light)</option>
-                </select>
+                <label className="text-xs font-medium text-[#8b949e]">Text Style</label>
+                <GlideSelect
+                  options={[
+                    { value: "solid", label: "Solid" },
+                    { value: "vertical", label: "Vertical Fade" },
+                    { value: "wave", label: "Wave Gradient" },
+                    { value: "alternating", label: "Alternating" },
+                    { value: "shadow", label: "Drop Shadow" },
+                    { value: "textured", label: "Textured" },
+                  ]}
+                  value={textPreset}
+                  onChange={(val) => setTextPreset(val as TextShadePreset)}
+                  ariaLabel="Text Style"
+                  showTags={false}
+                  size="md"
+                  radius={10}
+                  menuWidth={168}
+                  align="right"
+                  className="block w-full font-mono"
+                  triggerClassName="w-full justify-between !bg-[#161b22] !border !border-[#30363d] !rounded-lg !px-2.5 !h-[34px] hover:!bg-[#1c2128]"
+                />
               </div>
             </div>
 
