@@ -15,6 +15,7 @@ import {
   Loader2,
   AlertCircle,
   ChevronDown,
+  Trash2,
 } from "lucide-react";
 import { encodeGridRLE, calculateCommitPlan } from "@/app/lib/gridCodec";
 import { generateClientScripts } from "@/app/lib/scriptGenerator";
@@ -69,12 +70,17 @@ export default function ExportModal({
     repoUrl: string;
     profileUrl: string;
   } | null>(null);
+  const [clearingMode, setClearingMode] = useState<"year" | "all" | null>(null);
+  const [confirmClear, setConfirmClear] = useState<"year" | "all" | null>(null);
+  const [clearMessage, setClearMessage] = useState<string | null>(null);
 
   // Fetch OAuth status whenever modal opens
   useEffect(() => {
     if (!isOpen) return;
     setDeployError(null);
     setDeployResult(null);
+    setConfirmClear(null);
+    setClearMessage(null);
 
     fetch("/api/auth/me")
       .then((res) => (res.ok ? res.json() : null))
@@ -207,6 +213,50 @@ export default function ExportModal({
       );
     } finally {
       setDeploying(false);
+    }
+  };
+
+  const handleClearRepo = async (mode: "year" | "all") => {
+    if (confirmClear !== mode) {
+      setConfirmClear(mode);
+      return;
+    }
+    setConfirmClear(null);
+    setClearingMode(mode);
+    setDeployError(null);
+    setClearMessage(null);
+    try {
+      const res = await fetch("/api/clear-repo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          repoName: safeRepo,
+          mode,
+          year: targetYear,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to clear repository");
+      }
+      if (mode === "year" && data.removedCommits === 0) {
+        setClearMessage(`No commits from ${targetYear} found in ${safeRepo}.`);
+      } else if (mode === "year") {
+        setClearMessage(
+          `Cleared ${data.removedCommits} commits from ${targetYear} in ${safeRepo}. GitHub refreshes in 1–3 minutes.`
+        );
+      } else {
+        setClearMessage(
+          `Wiped all backdated art commits from ${safeRepo}. GitHub refreshes in 1–3 minutes.`
+        );
+      }
+      setDeployResult(null);
+    } catch (err: unknown) {
+      setDeployError(
+        err instanceof Error ? err.message : "Failed to clear commits"
+      );
+    } finally {
+      setClearingMode(null);
     }
   };
 
@@ -460,7 +510,7 @@ export default function ExportModal({
                   ) : (
                     <button
                       onClick={handleCloudDeploy}
-                      disabled={deploying || totalCommits === 0}
+                      disabled={deploying || clearingMode !== null || totalCommits === 0}
                       className="w-full flex items-center justify-center gap-2 bg-[#238636] hover:bg-[#2ea043] disabled:opacity-50 text-white py-3 rounded-xl font-bold text-sm transition-all shadow-lg shadow-[#238636]/30 active:scale-[0.99]"
                     >
                       {deploying ? (
@@ -476,6 +526,58 @@ export default function ExportModal({
                       )}
                     </button>
                   )}
+
+                  {clearMessage && (
+                    <div className="flex items-start gap-2 p-3 rounded-lg bg-[#238636]/15 border border-[#238636]/40 text-[#39d353] text-xs">
+                      <Check className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                      <span>{clearMessage}</span>
+                    </div>
+                  )}
+
+                  {/* Clear Art from GitHub Repo */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#30363d]/60">
+                    <span className="text-[11px] text-[#8b949e]">
+                      Clear painted commits from <span className="font-mono text-white">{safeRepo}</span>:
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleClearRepo("year")}
+                        disabled={deploying || clearingMode !== null}
+                        onMouseLeave={() => {
+                          if (confirmClear === "year") setConfirmClear(null);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-[#d29922]/40 text-[#d29922] hover:bg-[#d29922]/15 disabled:opacity-50 transition-all cursor-pointer"
+                      >
+                        {clearingMode === "year" ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3 h-3" />
+                        )}
+                        <span>
+                          {confirmClear === "year"
+                            ? `Confirm Clear ${targetYear}?`
+                            : `Clear ${targetYear}`}
+                        </span>
+                      </button>
+                      <button
+                        onClick={() => handleClearRepo("all")}
+                        disabled={deploying || clearingMode !== null}
+                        onMouseLeave={() => {
+                          if (confirmClear === "all") setConfirmClear(null);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-[#f85149]/40 text-[#f85149] hover:bg-[#f85149]/15 disabled:opacity-50 transition-all cursor-pointer"
+                      >
+                        {clearingMode === "all" ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3 h-3" />
+                        )}
+                        <span>
+                          {confirmClear === "all" ? "Confirm Wipe All?" : "Clear All"}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>

@@ -137,8 +137,9 @@ export async function pushArtCommitsToGitHub(params: {
   authorName: string;
   authorEmail: string;
   plan: CommitEntry[];
+  force?: boolean;
 }): Promise<{ headSha: string; totalCommits: number; appended: boolean }> {
-  const { owner, repo, token, authorName, authorEmail, plan } = params;
+  const { owner, repo, token, authorName, authorEmail, plan, force = false } = params;
   const authHeader =
     "Basic " + Buffer.from(`x-access-token:${token}`).toString("base64");
   const baseUrl = `https://github.com/${owner}/${repo}.git`;
@@ -173,12 +174,12 @@ export async function pushArtCommitsToGitHub(params: {
     }
   }
 
-  // 2. Build Packfile (chaining onto oldSha if it exists!)
+  // 2. Build Packfile (chain onto oldSha unless force-replacing history)
   const { packfile, headSha, totalCommits } = buildGitPackfile(
     plan,
     authorName,
     authorEmail,
-    oldSha !== ZERO_SHA ? oldSha : null
+    !force && oldSha !== ZERO_SHA ? oldSha : null
   );
 
   // 3. Push Packfile via git-receive-pack
