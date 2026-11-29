@@ -5,7 +5,7 @@ import Header from "./components/Header";
 import Grid from "./components/Grid";
 import Toolbar from "./components/Toolbar";
 import ExportModal from "./components/ExportModal";
-import { renderTextToMatrix } from "./lib/font";
+import { renderTextToMatrix, type TextShadePreset } from "./lib/font";
 import { getClientPresetMatrix } from "./lib/presets";
 
 // Initial Space Invader preset
@@ -19,6 +19,7 @@ export default function Home() {
   const [text, setText] = useState("HIRE ME");
   const [textAlign, setTextAlign] = useState<"left" | "center" | "right">("center");
   const [charSpacing, setCharSpacing] = useState(1);
+  const [textPreset, setTextPreset] = useState<TextShadePreset>("solid");
 
   // Preset Mode State
   const [selectedPreset, setSelectedPreset] = useState("invader");
@@ -142,7 +143,8 @@ export default function Home() {
       charSpacing,
       activeLevel || 4,
       textAlign,
-      0
+      0,
+      textPreset
     );
     pushGrid(rendered);
     showToast("✓ Text rendered onto canvas");
@@ -301,6 +303,8 @@ export default function Home() {
             setTextAlign={setTextAlign}
             charSpacing={charSpacing}
             setCharSpacing={setCharSpacing}
+            textPreset={textPreset}
+            setTextPreset={setTextPreset}
             onApplyText={handleApplyText}
             selectedPreset={selectedPreset}
             setSelectedPreset={setSelectedPreset}
