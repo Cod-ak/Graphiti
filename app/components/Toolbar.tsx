@@ -20,7 +20,6 @@ import ShadePicker from "./ShadePicker";
 import GlideSelect from "./GlideSelect";
 import RubberSegment from "./RubberSegment";
 import BorderGlow from "./BorderGlow";
-import type { TextShadePreset } from "../lib/font";
 
 interface ToolbarProps {
   // Mode
@@ -34,8 +33,6 @@ interface ToolbarProps {
   setTextAlign: (a: "left" | "center" | "right") => void;
   charSpacing: number;
   setCharSpacing: (s: number) => void;
-  textPreset: TextShadePreset;
-  setTextPreset: (p: TextShadePreset) => void;
   onApplyText: () => void;
 
   // Presets Mode
@@ -90,8 +87,6 @@ export default function Toolbar({
   setTextAlign,
   charSpacing,
   setCharSpacing,
-  textPreset,
-  setTextPreset,
   onApplyText,
   selectedPreset,
   setSelectedPreset,
@@ -312,43 +307,18 @@ export default function Toolbar({
                 </div>
               </div>
 
-              {/* Text Style Preset */}
-              <div className="md:col-span-2 space-y-1.5">
-                <label className="text-xs font-medium text-[#8b949e]">Text Style</label>
-                <GlideSelect
-                  options={[
-                    { value: "solid", label: "Solid" },
-                    { value: "vertical", label: "Vertical Fade" },
-                    { value: "wave", label: "Wave Gradient" },
-                    { value: "alternating", label: "Alternating" },
-                    { value: "shadow", label: "Drop Shadow" },
-                    { value: "textured", label: "Textured" },
-                  ]}
-                  value={textPreset}
-                  onChange={(val) => setTextPreset(val as TextShadePreset)}
-                  ariaLabel="Text Style"
-                  showTags={false}
-                  size="md"
-                  radius={10}
-                  menuWidth={168}
-                  align="right"
-                  className="block w-full font-mono"
-                  triggerClassName="w-full justify-between !bg-[#161b22] !border !border-[#30363d] !rounded-lg !px-2.5 !h-[34px] hover:!bg-[#1c2128]"
-                />
+              {/* ACTION BUTTON: Render Text onto Canvas */}
+              <div className="md:col-span-2">
+                <BorderGlow className="w-full" borderRadius={8}>
+                  <button
+                    onClick={onApplyText}
+                    className="w-full flex items-center justify-center gap-2 bg-[#238636] hover:bg-[#2ea043] text-white px-4 py-2 rounded-lg text-xs font-bold transition-all shadow-lg shadow-[#238636]/30 active:scale-95 cursor-pointer h-[36px]"
+                  >
+                    <Check className="w-4 h-4" />
+                    <span>Render</span>
+                  </button>
+                </BorderGlow>
               </div>
-            </div>
-
-            {/* ACTION BUTTON: Render Text onto Canvas */}
-            <div className="flex justify-end pt-2 border-t border-[#30363d]/50">
-              <BorderGlow>
-                <button
-                  onClick={onApplyText}
-                  className="flex items-center gap-2 bg-[#238636] hover:bg-[#2ea043] text-white px-5 py-2 rounded-lg text-xs font-bold transition-all shadow-lg shadow-[#238636]/30 active:scale-95 cursor-pointer"
-                >
-                  <Check className="w-4 h-4" />
-                  <span>Render Text onto Canvas</span>
-                </button>
-              </BorderGlow>
             </div>
           </div>
         )}
