@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Header from "./components/Header";
 import Grid from "./components/Grid";
 import Toolbar from "./components/Toolbar";
@@ -8,15 +8,15 @@ import ExportModal from "./components/ExportModal";
 import { renderTextToMatrix } from "./lib/font";
 import { getClientPresetMatrix } from "./lib/presets";
 
-// Initial Space Invader preset
-const INITIAL_GRID = getClientPresetMatrix("invader", 52);
+// Initial Graphiti text banner
+const INITIAL_GRID = renderTextToMatrix("Graphiti", 52, 1, 4, "center", 0);
 
 export default function Home() {
   const [grid, setGrid] = useState<number[][]>(INITIAL_GRID);
-  const [generatorMode, setGeneratorMode] = useState<"text" | "preset">("preset");
+  const [generatorMode, setGeneratorMode] = useState<"text" | "preset">("text");
 
   // Text Mode State
-  const [text, setText] = useState("HIRE ME");
+  const [text, setText] = useState("Graphiti");
   const [textAlign, setTextAlign] = useState<"left" | "center" | "right">("center");
   const [charSpacing, setCharSpacing] = useState(1);
 
@@ -36,7 +36,7 @@ export default function Home() {
   // Draw Tools State
   const [activeTool, setActiveTool] = useState<"pencil" | "eraser" | "bucket">("pencil");
   const [activeLevel, setActiveLevel] = useState<number>(4);
-  const [isMouseDown, setIsMouseDown] = useState(false);
+  const strokeGridRef = useRef<number[][] | null>(null);
 
   // Target Year
   const [targetYear, setTargetYear] = useState<number>(2026);
@@ -184,28 +184,40 @@ export default function Home() {
     pushGrid(next);
   };
 
-  const handleCellClick = (row: number, col: number) => {
+  const handlePaintCells = (cells: Array<[number, number]>, isStart: boolean) => {
+    if (cells.length === 0) return;
     if (activeTool === "bucket") {
-      floodFill(row, col, activeLevel);
-    } else {
-      const next = grid.map((r) => [...r]);
-      next[row][col] = activeTool === "pencil" ? activeLevel : 0;
-      pushGrid(next);
+      if (isStart) {
+        const [r, c] = cells[0];
+        floodFill(r, c, activeLevel);
+      }
+      return;
+    }
+
+    const targetValue = activeTool === "pencil" ? activeLevel : 0;
+    const base = strokeGridRef.current ?? grid;
+    let changed = false;
+    const next = base.map((r) => [...r]);
+
+    for (const [r, c] of cells) {
+      if (next[r][c] !== targetValue) {
+        next[r][c] = targetValue;
+        changed = true;
+      }
+    }
+
+    if (changed || isStart) {
+      strokeGridRef.current = next;
+      setGrid(next);
     }
   };
 
-  const handleCellHover = (row: number, col: number) => {
-    if (activeTool === "bucket") return;
-    setGrid((prev) => {
-      const next = prev.map((r) => [...r]);
-      next[row][col] = activeTool === "pencil" ? activeLevel : 0;
-      setHistory((h) => {
-        const copy = [...h];
-        copy[historyIndex] = next;
-        return copy;
-      });
-      return next;
-    });
+  const handleStrokeEnd = () => {
+    const finalGrid = strokeGridRef.current;
+    strokeGridRef.current = null;
+    if (finalGrid) {
+      pushGrid(finalGrid);
+    }
   };
 
   const handleClear = () => {
@@ -278,10 +290,8 @@ export default function Home() {
 
           <Grid
             grid={grid}
-            onCellClick={handleCellClick}
-            onCellHover={handleCellHover}
-            isMouseDown={isMouseDown}
-            setIsMouseDown={setIsMouseDown}
+            onPaintCells={handlePaintCells}
+            onStrokeEnd={handleStrokeEnd}
           />
 
           <div className="w-full flex justify-between items-center mt-4 text-[11px] text-[#8b949e] font-mono">

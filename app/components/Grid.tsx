@@ -1,13 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 
 interface GridProps {
   grid: number[][];
-  onCellClick: (row: number, col: number) => void;
-  onCellHover: (row: number, col: number) => void;
-  isMouseDown: boolean;
-  setIsMouseDown: (down: boolean) => void;
+  onPaintCells: (cells: Array<[number, number]>, isStart: boolean) => void;
+  onStrokeEnd: () => void;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -21,33 +19,116 @@ const SHADE_CLASSES: Record<number, string> = {
   4: "bg-[#39d353] border-[rgba(255,255,255,0.25)] shadow-[0_0_8px_rgba(57,211,83,0.3)]",
 };
 
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+
+function bresenhamLine(r0: number, c0: number, r1: number, c1: number): Array<[number, number]> {
+  const points: Array<[number, number]> = [];
+  let row = r0;
+  let col = c0;
+  const dr = Math.abs(r1 - r0);
+  const dc = Math.abs(c1 - c0);
+  const sr = r0 < r1 ? 1 : -1;
+  const sc = c0 < c1 ? 1 : -1;
+  let err = dc - dr;
+
+  while (true) {
+    points.push([row, col]);
+    if (row === r1 && col === c1) break;
+    const e2 = 2 * err;
+    if (e2 > -dr) {
+      err -= dr;
+      col += sc;
+    }
+    if (e2 < dc) {
+      err += dc;
+      row += sr;
+    }
+  }
+  return points;
+}
+
 export default function Grid({
   grid,
-  onCellClick,
-  onCellHover,
-  isMouseDown,
-  setIsMouseDown,
+  onPaintCells,
+  onStrokeEnd,
 }: GridProps) {
   const [hoveredCell, setHoveredCell] = useState<{ row: number; col: number } | null>(null);
+  const matrixRef = useRef<HTMLDivElement>(null);
+  const strokeRef = useRef<{
+    pointerId: number;
+    lastRow: number;
+    lastCol: number;
+    rect: DOMRect;
+  } | null>(null);
 
-  const handleMouseEnter = (row: number, col: number) => {
-    setHoveredCell({ row, col });
-    if (isMouseDown) {
-      onCellHover(row, col);
+  const cellFromClient = (clientX: number, clientY: number, rect?: DOMRect | null) => {
+    const r = rect ?? matrixRef.current?.getBoundingClientRect();
+    if (!r || r.width === 0 || r.height === 0) return null;
+    if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) {
+      return null;
     }
+    const col = clamp(Math.floor(((clientX - r.left) / r.width) * 52), 0, 51);
+    const row = clamp(Math.floor(((clientY - r.top) / r.height) * 7), 0, 6);
+    return { row, col };
   };
 
-  const handleMouseDown = (row: number, col: number) => {
-    setIsMouseDown(true);
-    onCellClick(row, col);
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || strokeRef.current) return;
+    const el = matrixRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const cell = cellFromClient(e.clientX, e.clientY, rect);
+    if (!cell) return;
+
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch {}
+
+    strokeRef.current = {
+      pointerId: e.pointerId,
+      lastRow: cell.row,
+      lastCol: cell.col,
+      rect,
+    };
+    setHoveredCell(cell);
+    onPaintCells([[cell.row, cell.col]], true);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const active = strokeRef.current;
+    if (active) {
+      if (e.pointerId !== active.pointerId) return;
+      // Clamp to grid bounds while dragging so edge strokes stay smooth
+      const col = clamp(Math.floor(((e.clientX - active.rect.left) / active.rect.width) * 52), 0, 51);
+      const row = clamp(Math.floor(((e.clientY - active.rect.top) / active.rect.height) * 7), 0, 6);
+      setHoveredCell({ row, col });
+      if (row !== active.lastRow || col !== active.lastCol) {
+        const line = bresenhamLine(active.lastRow, active.lastCol, row, col);
+        active.lastRow = row;
+        active.lastCol = col;
+        onPaintCells(line, false);
+      }
+      return;
+    }
+
+    if (e.pointerType !== "mouse") return;
+    const cell = cellFromClient(e.clientX, e.clientY);
+    setHoveredCell(cell);
+  };
+
+  const endStroke = (e: React.PointerEvent<HTMLDivElement>) => {
+    const active = strokeRef.current;
+    if (!active || e.pointerId !== active.pointerId) return;
+    strokeRef.current = null;
+    if (e.pointerType !== "mouse") setHoveredCell(null);
+    onStrokeEnd();
   };
 
   return (
     <div
       className="inline-block p-4 bg-[#161b22] border border-[#30363d] rounded-xl shadow-2xl overflow-x-auto max-w-full"
-      onMouseLeave={() => {
-        setIsMouseDown(false);
-        setHoveredCell(null);
+      onPointerLeave={() => {
+        if (!strokeRef.current) setHoveredCell(null);
       }}
     >
       {/* Month Labels */}
@@ -70,7 +151,15 @@ export default function Grid({
         </div>
 
         {/* 7 x 52 Matrix Grid */}
-        <div className="grid grid-flow-col grid-rows-7 gap-[3px]">
+        <div
+          ref={matrixRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={endStroke}
+          onPointerCancel={endStroke}
+          onLostPointerCapture={endStroke}
+          className="grid grid-flow-col grid-rows-7 gap-[3px] touch-none select-none cursor-crosshair"
+        >
           {Array.from({ length: 52 }).map((_, col) =>
             Array.from({ length: 7 }).map((_, row) => {
               const level = grid[row]?.[col] ?? 0;
@@ -78,12 +167,9 @@ export default function Grid({
               return (
                 <div
                   key={`${row}-${col}`}
-                  onMouseDown={() => handleMouseDown(row, col)}
-                  onMouseEnter={() => handleMouseEnter(row, col)}
-                  className={`w-[12px] h-[12px] rounded-[2.5px] border cursor-pointer transition-all duration-75 select-none touch-none ${
+                  className={`w-[12px] h-[12px] rounded-[2.5px] border ${
                     SHADE_CLASSES[level]
                   } ${isHovered ? "scale-125 z-10 !border-white ring-2 ring-white/30" : ""}`}
-                  title={`Week ${col + 1}, ${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][row]} • Level ${level}`}
                 />
               );
             })
